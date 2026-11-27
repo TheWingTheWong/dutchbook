@@ -49,7 +49,7 @@ def summarize(pub):
     certs = [g for g in strict if g.get("certificate", {}).get("ok")]
     print(f"\n{len(strict)} groups of linked contracts on {', '.join(pub['meta']['venues'])}")
     print(f"  {len(certs)} proven coherent (exact certificate)")
-    print(f"  {len(books)} Dutch books that survive real order books, fees and minimums")
+    print(f"  {len(books)} Dutch book{'s' if len(books) != 1 else ''} that survive real order books, fees and minimums")
     for g in sorted(books, key=lambda g: -g["sized"]["profit_f"]):
         s = g["sized"]
         apr = f"{s['apr']*100:.0f}%/yr" if s.get("apr") else "n/a"
@@ -96,7 +96,7 @@ def _verify(args):
             kinds["cert" if not r.get("sized", {}).get("ok") else ("cond" if r["conditional"] else "book")] += 1
         n_ok += good
         n_bad += not good
-    print(f"\n{n_ok} claims re-verified exactly ({kinds['book']} Dutch books, {kinds['cond']} if-complete books, "
+    print(f"\n{n_ok} claims re-verified exactly ({kinds['book']} Dutch book{'s' if kinds['book'] != 1 else ''}, {kinds['cond']} if-complete books, "
           f"{kinds['cert']} certificates), {n_bad} failed")
     print("This re-checks prices, fees, depth and payoffs against the snapshot. The world model itself is rebuilt by the same code.")
     sys.exit(1 if n_bad else 0)
