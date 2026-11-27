@@ -1,0 +1,56 @@
+name: scan
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: live scan
+        id: live
+        continue-on-error: true
+        run: dutchbook scan --out site --snapshots /tmp/snapshots
+      - name: verify every claim exactly
+        if: steps.live.outcome == 'success'
+        run: dutchbook verify site/results.json.gz /tmp/snapshots/$(python -c "import json,gzip;print(json.load(gzip.open('site/results.json.gz'))['meta']['snapshot'])") | tail -3
+      - name: append to history
+        if: steps.live.outcome == 'success'
+        run: |
+          python -m dutchbook.history site/results.json.gz history.jsonl
+          git config user.name "dutchbook-bot"
+          git config user.email "dutchbook-bot@users.noreply.github.com"
+          git add history.jsonl
+          git commit -m "scan: $(date -u +%Y-%m-%dT%H:%MZ)" && git push || echo "nothing to commit"
+      - name: fall back to the committed scan
+        if: steps.live.outcome != 'success'
+        run: git checkout -- site && echo "live scan failed; publishing the last committed scan"
+      - run: cp history.jsonl site/history.jsonl
+      - uses: actions/upload-artifact@v4
+        if: steps.live.outcome == 'success'
+        with:
+          name: snapshot
+          path: /tmp/snapshots/
+          retention-days: 90
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

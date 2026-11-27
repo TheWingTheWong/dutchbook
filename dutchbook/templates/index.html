@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dutchbook: prediction markets that can't all be right</title>
+<meta name="description" content="Live scan of Polymarket and Kalshi for Dutch books: portfolios that pay more than they cost in every possible outcome, each checked exactly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E9EEF3; --paper-2:#DEE5EC; --ink:#142338; --muted:#5B6B80; --rule:#C3CEDA;
+  --win:#0E7C66; --win-soft:#BFDDD5; --cost:#B23A2E; --amber:#9A6A00;
+  --sans:"Bricolage Grotesque",system-ui,sans-serif; --serif:"Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink)}
+body{margin:0;font:400 17px/1.6 var(--serif);font-variant-numeric:lining-nums tabular-nums;
+  background-image:linear-gradient(var(--paper-2) 1px,transparent 1px),linear-gradient(90deg,var(--paper-2) 1px,transparent 1px);
+  background-size:28px 28px;background-position:-1px -1px}
+a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+header.top{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 0;font:600 15px/1 var(--sans)}
+header.top nav a{margin-left:20px;font-weight:400;color:var(--muted)}
+.brand{letter-spacing:-.01em}
+.brand b{font-weight:800}
+
+/* hero */
+.hero{padding:64px 0 24px}
+.hero h1{font:800 clamp(34px,5.4vw,68px)/1.02 var(--sans);letter-spacing:-.035em;margin:0;max-width:16ch}
+.hero .lede{max-width:60ch;margin:26px 0 0;font-size:19px;color:var(--ink)}
+.hero .lede em{font-style:italic}
+.stamp{font:400 14px/1.4 var(--sans);color:var(--muted);margin-top:18px}
+
+/* the wall */
+.wall{margin:44px 0 8px;background:var(--paper);border:1px solid var(--rule);padding:26px 28px 22px;position:relative}
+.wall h2{font:600 22px/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 4px;max-width:60ch}
+.wall .sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.wall .legs{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 18px;padding:0;list-style:none}
+.wall .legs li{font:400 14px/1.3 var(--sans);border:1px solid var(--rule);padding:6px 10px;background:#F4F7FA}
+.wall .legs b{font-weight:600}
+.side-YES{color:var(--win)} .side-NO{color:var(--cost)}
+svg text{font-family:var(--sans)}
+.wall-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px;border-top:1px solid var(--rule);padding-top:14px}
+.kv{font:400 13px/1.3 var(--sans);color:var(--muted)}
+.kv strong{display:block;font:600 22px/1.15 var(--sans);color:var(--ink);letter-spacing:-.01em}
+.kv strong.pos{color:var(--win)}
+.wall-nav{display:flex;gap:8px;align-items:center;margin:14px 0 0;font:400 14px var(--sans);color:var(--muted)}
+button{font:600 14px/1 var(--sans);color:var(--ink);background:#F4F7FA;border:1px solid var(--rule);padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+section{padding:56px 0 8px}
+section > h2{font:800 34px/1.08 var(--sans);letter-spacing:-.025em;margin:0 0 10px;max-width:24ch}
+section > p.intro{max-width:64ch;margin:0 0 24px;color:var(--ink)}
+
+/* ledger */
+.ledger{width:100%;border-collapse:collapse;font:400 15px/1.35 var(--sans);background:var(--paper)}
+.ledger th{font-weight:600;text-align:left;color:var(--muted);font-size:13px;padding:10px 12px;border-bottom:1.5px solid var(--ink)}
+.ledger td{padding:12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ledger td.num,.ledger th.num{text-align:right;white-space:nowrap}
+.ledger tr.row{cursor:pointer}
+.ledger tr.row:hover td{background:#F4F7FA}
+.ledger .ev{font-weight:600}
+.ledger .ven{color:var(--muted);font-size:13px}
+.pos{color:var(--win);font-weight:600}
+.tag{display:inline-block;font:400 12px/1 var(--sans);padding:4px 6px;border:1px solid var(--rule);color:var(--muted);margin-left:6px;vertical-align:1px}
+.empty{border:1px dashed var(--rule);padding:22px;max-width:70ch;background:var(--paper)}
+.detail td{background:#F4F7FA;padding:18px 16px 22px}
+
+/* certificates */
+.cert-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.bigfig{font:800 clamp(44px,7vw,84px)/1 var(--sans);letter-spacing:-.04em}
+.bigfig small{display:block;font:400 16px/1.4 var(--serif);letter-spacing:0;color:var(--ink);margin-top:10px;max-width:42ch}
+.hist{background:var(--paper);border:1px solid var(--rule);padding:16px 18px}
+.hist h3,.fc h3{font:600 16px/1.3 var(--sans);margin:0 0 6px}
+.hist p{font-size:14px;color:var(--muted);margin:0 0 10px}
+
+/* forecasts */
+.fc-pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.fc-pick button{font-weight:400;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc{background:var(--paper);border:1px solid var(--rule);padding:20px 22px}
+.fc .meta{font:400 14px/1.4 var(--sans);color:var(--muted);margin:0 0 12px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font:400 13px var(--sans);color:var(--muted);margin-top:10px}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+
+/* method */
+.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px 34px}
+.method h3{font:600 18px/1.25 var(--sans);margin:0 0 6px}
+.method p{margin:0;max-width:44ch}
+.eq{font:400 italic 18px/1.5 var(--serif);background:var(--paper);border-left:3px solid var(--ink);padding:12px 16px;margin:14px 0 0}
+pre{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--ink);color:#E9EEF3;padding:14px 16px;overflow:auto;max-width:100%}
+footer{padding:56px 0 64px;color:var(--muted);font:400 14px/1.6 var(--sans)}
+footer p{max-width:80ch}
+@media (max-width:760px){
+  .cert-grid{grid-template-columns:minmax(0,1fr)}
+  .ledger .hide-sm{display:none}
+  .wall{padding:18px 14px}
+  header.top nav{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bar{transform-origin:left center;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><span class="brand"><b>dutchbook</b></span>
+<nav><a href="#books">Dutch books</a><a href="#coherent">Certificates</a><a href="#forecasts">Forecasts</a><a href="#method">Method</a><a href="https://github.com/TheWingTheWong/dutchbook">Source</a></nav></header>
+
+<div class="hero">
+  <h1 id="headline">Prediction markets that can't all be right.</h1>
+  <p class="lede" id="lede"></p>
+  <p class="stamp" id="stamp"></p>
+</div>
+
+<div class="wall" id="wall" aria-live="polite"></div>
+
+<section id="books">
+  <h2>Every Dutch book in this scan</h2>
+  <p class="intro">Each row is a set of contracts on one event, bought at prices that were on the order book at scan time, after fees (rounded up to the cent per fill) and venue minimums. Click a row to see the legs and what the portfolio pays in each outcome.</p>
+  <div id="ledger"></div>
+  <h2 style="margin-top:48px;font-size:26px">What the market charges for "none of these"</h2>
+  <p class="intro" id="cond-intro">On these events, buying one share of every listed outcome costs less than the $1 it pays if any of them happens. That is free money only if the list is complete, and the venue doesn't promise that. So the gap is a price: the least probability the order book puts on an outcome nobody listed. These are not counted as Dutch books.</p>
+  <div id="ledger-cond"></div>
+</section>
+
+<section id="coherent">
+  <h2>Everything else comes with a certificate</h2>
+  <div class="cert-grid">
+    <div class="bigfig" id="certfig"></div>
+    <div class="hist"><h3>How far the quotes sit from coherence</h3>
+      <p>For each group with two-sided quotes: the smallest possible worst-case gap between the YES mid-prices and one single probability distribution that explains them all. Zero means the mids already agree with each other.</p>
+      <div id="hist"></div></div>
+  </div>
+</section>
+
+<section id="forecasts">
+  <h2>What the market believes once it has to agree with itself</h2>
+  <p class="intro">For the busiest events, the probability distribution closest to every quoted mid at once. Bars are that distribution over outcomes; the marks show each contract's own mid next to the price the coherent distribution gives it.</p>
+  <div class="fc-pick" id="fc-pick" role="group" aria-label="Choose an event"></div>
+  <div class="fc" id="fc"></div>
+</section>
+
+<section id="history" hidden>
+  <h2>Every scan so far</h2>
+  <p class="intro">A new scan runs every six hours. Each dot is one scan: how many Dutch books survived, and how much they would have locked in together.</p>
+  <div class="hist" id="histchart"></div>
+</section>
+
+<section id="method">
+  <h2>How it works</h2>
+  <div class="method">
+    <div><h3>Worlds</h3><p>Contracts that share an event get one shared list of possible outcomes. Price brackets become intervals on the number line, "by June" and "by March" become windows in time, and candidate lists get an extra "someone not listed" outcome unless the venue guarantees completeness. Where a rule's wording is ambiguous, like whether "above $90,000" includes exactly $90,000, every reading becomes its own outcome.</p></div>
+    <div><h3>Two linear programs</h3><p>By Ville's theorem, exactly one of two things is true. Either some portfolio of buyable legs pays more than it costs in every outcome, or some probability distribution prices every leg at or below its cost. dutchbook solves for both with HiGHS.</p>
+      <p class="eq">∃ x ≥ 0 : Px &gt; (c·x)·1 &nbsp;&nbsp;or&nbsp;&nbsp; ∃ q ∈ Δ : Pᵀq ≤ c</p></div>
+    <div><h3>Exact checks</h3><p>The solver's output is never taken on trust. Portfolios are sized against real resting orders as an integer program, then re-checked in exact rational arithmetic with fees rounded up per fill, and with the fee read both ways Polymarket might take it: as cash, or out of the shares you receive. Certificates are rationalised and re-checked the same way. Re-run any scan offline with <code>dutchbook verify</code>.</p></div>
+  </div>
+  <pre id="repro"></pre>
+</section>
+
+<footer id="foot"></footer>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const fmt$ = v => (v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = v => v==null?'–':(v*100).toLocaleString('en-US',{maximumFractionDigits: v<0.1?2:1})+'%';
+const n = v => v.toLocaleString('en-US');
+const fr = s => { s=String(s); if(s.includes('/')){const [a,b]=s.split('/'); return +a/+b;} return +s; };
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const venueName = v => v==='polymarket'?'Polymarket':v==='cross'?'Kalshi + Polymarket':'Kalshi';
+const when = s => { if(!s) return '–'; const d=new Date(s); return isNaN(d)?'–':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); };
+
+const S = D.stats;
+const books = D.books.sort((a,b)=>b.sized.profit_f-a.sized.profit_f);
+const cond = D.cond;
+const strict = {length:S.groups}, certs = {length:S.certified}, prefee = {length:S.prefee};
+const events = Object.values(D.meta.events).reduce((a,b)=>a+b,0);
+const totalProfit = books.reduce((a,g)=>a+g.sized.profit_f,0);
+
+// ---------- hero copy
+(function(){
+  const h = $('#headline'), l = $('#lede');
+  if(books.length){
+    h.textContent = books.length===1 ? 'One set of bets that pays off whatever happens.' : `${books.length} sets of bets that pay off whatever happens.`;
+    l.innerHTML = `dutchbook read ${n(events)} open events on Polymarket and Kalshi and found ${n(strict.length)} groups of contracts tied to the same outcome. In ${books.length===1?'one of them':books.length+' of them'}, the prices contradict each other badly enough that buying the right legs, at the real order-book prices and after fees, pays more than it costs <em>in every possible outcome</em>, even with fees read the most expensive way: ${fmt$(totalProfit)} locked in across all of them. ${n(certs.length)} other groups come with a certificate that no mix of their quoted legs can do that.`;
+  } else {
+    h.textContent = 'No free money right now. Here is the proof.';
+    l.innerHTML = `dutchbook read ${n(events)} open events on Polymarket and Kalshi and found ${n(strict.length)} groups of contracts tied to the same outcome. ${n(prefee.length)} of them contradict themselves before fees, but none of the contradictions survives real fees and order-book depth. ${n(certs.length)} groups carry an exact certificate that no mix of their quoted legs wins in every outcome.`;
+  }
+  $('#stamp').textContent = `Snapshot taken ${new Date(D.meta.taken_at).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}. Prices move by the second; everything here is as of that moment.`;
+})();
+
+// ---------- payout wall
+function wallSVG(g, width){
+  const s = g.sized, W = Math.max(320, width);
+  const cost = s.cost_f, prof = s.payouts.map(p=>fr(p)-cost);
+  const worlds = g.worlds_labels || prof.map((_,i)=>'outcome '+(i+1));
+  const rowH = prof.length>14?18:24, gap = prof.length>14?4:7, labW = Math.min(240, W*0.36), pad = 92;
+  const H = prof.length*(rowH+gap)+44;
+  const sorted=[...prof].sort((a,b)=>a-b), med=sorted[Math.floor(sorted.length/2)];
+  const cap = Math.max(sorted[0]*3, med*2.2, 1e-9), top = Math.min(sorted[sorted.length-1], cap);
+  const x = v => labW + (W-labW-pad)*Math.min(v,top)/top;
+  let o = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Profit in each possible outcome, after paying for every leg and fee">`;
+  prof.forEach((p,i)=>{
+    const y = 8+i*(rowH+gap), lab = worlds[i]||'', broken = p>top*1.0001;
+    o += `<text x="${labW-12}" y="${y+rowH/2+4}" text-anchor="end" font-size="12.5" fill="#5B6B80">${esc(lab.length>34?lab.slice(0,33)+'…':lab)}</text>`;
+    o += `<rect class="bar" style="animation-delay:${i*35}ms" x="${labW}" y="${y}" width="${Math.max(2,x(p)-labW)}" height="${rowH}" fill="${p<=sorted[0]*1.0001?'#0E7C66':'#7FB8AA'}"/>`;
+    if(broken){ const bx=x(p)-14; o+=`<path d="M${bx} ${y-2} l6 ${rowH/2+2} l-6 ${rowH/2+2}" stroke="#E9EEF3" stroke-width="3" fill="none"/>`; }
+    o += `<text x="${x(p)+7}" y="${y+rowH/2+4}" font-size="12.5" fill="#142338">+${fmt$(p)}</text>`;
+  });
+  o += `<line x1="${labW}" x2="${labW}" y1="0" y2="${H-30}" stroke="#B23A2E" stroke-width="2"/>`;
+  o += `<text x="${labW}" y="${H-12}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#B23A2E">break-even</text>`;
+  return o+'</svg>';
+}
+function legsHTML(g){
+  return '<ul class="legs">'+g.sized.fills.reduce((acc,f)=>{
+    const k=f.label+'|'+f.side; const e=acc.find(a=>a.k===k);
+    const sh=fr(f.shares), sp=sh*fr(f.price);
+    if(e){e.shares+=sh;e.spend+=sp;} else acc.push({k,label:f.label,side:f.side,shares:sh,spend:sp});
+    return acc;},[]).map(l=>`<li><b class="side-${l.side}">${l.side}</b> ${esc(l.label)}: ${n(l.shares)} @ avg ${(l.spend/l.shares*100).toFixed(1)}¢</li>`).join('')+'</ul>';
+}
+function kvHTML(g){
+  const s=g.sized;
+  return `<div class="wall-foot">
+   <div class="kv"><strong class="pos">${fmt$(s.profit_f)}</strong>guaranteed profit</div>
+   <div class="kv"><strong>${fmt$(s.cost_f)}</strong>cost, incl. ${fmt$(fr(s.fees))} fees</div>
+   <div class="kv"><strong>${pct(s.return)}</strong>return, worst case</div>
+   <div class="kv"><strong>${s.apr!=null&&s.years<50?pct(s.apr):'–'}</strong>per year, held to ${when(g.end_date)}</div>
+  </div>`;
+}
+let wi = 0;
+function renderWall(){
+  const el = $('#wall');
+  const pool = books;
+  if(!pool.length){
+    const best = D.best_prefee;
+    el.innerHTML = `<h2>The order books were coherent at scan time.</h2><p class="sub">${best?`The widest contradiction before fees was in “${esc(best.title)}” (${venueName(best.venue)}), at ${pct(best.prefee_margin)} per dollar, and fees closed it.`:''} The next scheduled scan will look again.</p>`;
+    return;
+  }
+  const g = pool[wi%pool.length];
+  const w = el.clientWidth-56;
+  el.innerHTML = `<h2><a href="${g.url}" target="_blank" rel="noopener">${esc(g.title)}</a></h2>
+   <p class="sub">${g.venue==='cross'?'Kalshi and Polymarket':venueName(g.venue)}. Each row is one way this could resolve. The bar is what you keep there after paying for every leg and fee. No row ends at or left of break-even.</p>
+   ${legsHTML(g)}${wallSVG(g,w)}${kvHTML(g)}
+   ${pool.length>1?`<div class="wall-nav"><button id="prev" aria-label="Previous Dutch book">Previous</button><button id="next" aria-label="Next Dutch book">Next</button><span>${wi%pool.length+1} of ${pool.length}</span></div>`:''}`;
+  if(pool.length>1){ $('#prev').onclick=()=>{wi=(wi-1+pool.length)%pool.length;renderWall()}; $('#next').onclick=()=>{wi++;renderWall()}; }
+}
+
+// ---------- ledgers
+function ledger(el, rows, emptyMsg){
+  if(!rows.length){ el.innerHTML = `<div class="empty">${emptyMsg}</div>`; return; }
+  let h = `<table class="ledger"><thead><tr><th>Event</th><th class="num">Profit</th><th class="num hide-sm">Cost</th><th class="num">Return</th><th class="num hide-sm">Per year</th><th class="num hide-sm">Resolves</th></tr></thead><tbody>`;
+  rows.forEach((g,i)=>{const s=g.sized;
+    h+=`<tr class="row" tabindex="0" data-i="${i}" aria-expanded="false"><td><span class="ev">${esc(g.title)}</span><br><span class="ven">${venueName(g.venue)} · ${g.n_contracts} contracts · ${g.n_worlds} outcomes</span></td>
+    <td class="num pos">${fmt$(s.profit_f)}</td><td class="num hide-sm">${fmt$(s.cost_f)}</td><td class="num">${pct(s.return)}</td><td class="num hide-sm">${s.apr!=null&&s.years<50?pct(s.apr):'–'}</td><td class="num hide-sm">${when(g.end_date)}</td></tr>
+    <tr class="detail" hidden><td colspan="6"></td></tr>`;});
+  el.innerHTML = h+'</tbody></table>';
+  el.querySelectorAll('tr.row').forEach(tr=>{
+    const open=()=>{const d=tr.nextElementSibling, g=rows[+tr.dataset.i]; const was=!d.hidden; d.hidden=was; tr.setAttribute('aria-expanded',String(!was));
+      if(!was){ d.firstElementChild.innerHTML = `<p style="margin:0 0 10px"><a href="${g.url}" target="_blank" rel="noopener">Open on ${venueName(g.venue)}</a>${g.notes.length?' · '+esc(g.notes.join('; ')):''}</p>`+legsHTML(g)+wallSVG(g, d.clientWidth-40)+kvHTML(g);} };
+    tr.onclick=open; tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
+  });
+}
+
+function condLedger(el, rows){
+  if(!rows.length){ el.innerHTML = '<div class="empty">None in this scan.</div>'; return; }
+  const top = rows.map(g=>({g, per: g.sized.cost_f/Number(g.sized.worst_payout)})).sort((a,b)=>a.per-b.per);
+  let h = `<table class="ledger"><thead><tr><th>Event</th><th class="num">One of each costs</th><th class="num">Implied "none of these"</th><th class="num hide-sm">Sets on the book</th></tr></thead><tbody>`;
+  top.forEach(({g,per},i)=>{ h+=`<tr${i>=10?' class="more" hidden':''}><td><a class="ev" href="${g.url}" target="_blank" rel="noopener">${esc(g.title)}</a><br><span class="ven">${venueName(g.venue)} · ${g.n_contracts} listed outcomes</span></td><td class="num">${(per*100).toFixed(1)}¢</td><td class="num">at least ${((1-per)*100).toFixed(1)}%</td><td class="num hide-sm">${n(Math.round(Number(g.sized.worst_payout)))}</td></tr>`; });
+  el.innerHTML = h+'</tbody></table>'+(top.length>10?`<p style="margin-top:12px"><button id="more" aria-expanded="false">Show all ${n(top.length)}</button></p>`:'');
+  const b=el.querySelector('#more'); if(b) b.onclick=()=>{ el.querySelectorAll('tr.more').forEach(r=>r.hidden=false); b.remove(); };
+}
+
+// ---------- certificates + histogram
+function renderCerts(){
+  const tight = S.tight;
+  $('#certfig').innerHTML = `${n(certs.length)}<small>groups carry an exact certificate: a probability for every outcome, in whole fractions, under which each buyable leg costs at least what it is expected to pay. With one in hand, no mix of those legs can win in every outcome dutchbook allows. ${n(tight)} of them clear by less than half a cent. The outcome model leans cautious (it keeps "someone not listed" and every reading of an ambiguous rule), so a certificate rules out the Dutch books dutchbook could prove, not every edge a trader might find.</small>`;
+  const xs = D.incoherence;
+  const bins=[0,0.0025,0.005,0.01,0.02,0.05,0.1,1.01], labels=['0','¼¢','½¢','1¢','2¢','5¢','10¢+'];
+  const cnt = bins.slice(0,-1).map((b,i)=>xs.filter(v=>v>=b&&v<bins[i+1]).length);
+  const W=480,H=190,T=20,bw=(W-20)/cnt.length, mx=Math.max(...cnt,1);
+  let o=`<svg viewBox="0 0 ${W} ${H+34}" width="100%" role="img" aria-label="Histogram of incoherence">`;
+  cnt.forEach((c,i)=>{const h=(H-T)*c/mx; o+=`<rect x="${10+i*bw+3}" y="${H-h}" width="${bw-6}" height="${h}" fill="${i<2?'#0E7C66':i<4?'#5B6B80':'#B23A2E'}"/><text x="${10+i*bw+bw/2}" y="${H-h-6}" text-anchor="middle" font-size="12" fill="#142338">${n(c)}</text><text x="${10+i*bw+bw/2}" y="${H+16}" text-anchor="middle" font-size="12" fill="#5B6B80">${labels[i]}</text>`;});
+  o+=`<text x="${W/2}" y="${H+32}" text-anchor="middle" font-size="12" fill="#5B6B80">worst gap between a mid-price and its coherent price</text>`;
+  $('#hist').innerHTML=o+'</svg>';
+}
+
+// ---------- forecasts
+let fi=0;
+function renderFC(){
+  const F = D.forecasts; if(!F.length){$('#forecasts').hidden=true;return;}
+  $('#fc-pick').innerHTML = F.slice(0,10).map((f,i)=>`<button aria-pressed="${i===fi}" data-i="${i}" title="${esc(f.title)}">${esc(f.title)}</button>`).join('');
+  $('#fc-pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{fi=+b.dataset.i;renderFC();});
+  const f=F[fi], el=$('#fc');
+  const W=Math.max(320,el.clientWidth-44);
+  // per-leg view: mid vs coherent price, sorted as listed
+  const L=f.legs.filter(l=>l.mid!=null), rowH=22, gap=6, labW=Math.min(260,W*.38), H=L.length*(rowH+gap)+30;
+  const x=v=>labW+(W-labW-60)*v;
+  let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Quoted mid versus coherent price per contract">`;
+  [0,.25,.5,.75,1].forEach(t=>{o+=`<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-22}" stroke="#C3CEDA"/><text x="${x(t)}" y="${H-6}" text-anchor="middle" font-size="11.5" fill="#5B6B80">${t*100}%</text>`;});
+  L.forEach((l,i)=>{const y=4+i*(rowH+gap);
+    o+=`<text x="${labW-10}" y="${y+rowH/2+4}" text-anchor="end" font-size="12.5" fill="#142338">${esc(l.label.length>36?l.label.slice(0,35)+'…':l.label)}</text>`;
+    o+=`<rect x="${labW}" y="${y+3}" width="${Math.max(1,x(l.coherent)-labW)}" height="${rowH-6}" fill="#0E7C66" opacity=".85"/>`;
+    if(l.bid!=null&&l.ask!=null) o+=`<line x1="${x(l.bid)}" x2="${x(l.ask)}" y1="${y+rowH/2}" y2="${y+rowH/2}" stroke="#142338" stroke-width="1.5"/>`;
+    o+=`<circle cx="${x(l.mid)}" cy="${y+rowH/2}" r="4" fill="#E9EEF3" stroke="#142338" stroke-width="1.5"/>`;
+    o+=`<text x="${Math.max(x(l.coherent),x(l.ask??l.mid))+8}" y="${y+rowH/2+4}" font-size="12" fill="#5B6B80">${(l.coherent*100).toFixed(1)}%</text>`;
+  });
+  el.innerHTML=`<h3><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a></h3>
+   <p class="meta">${venueName(f.venue)} · ${fmt$(f.volume24h)} traded in 24h · ${f.incoherence<0.00005?'the mids already agree with each other':'mids sit up to '+(f.incoherence*100).toFixed(2)+'¢ from coherence'}</p>${o}</svg>
+   <div class="key"><span><i style="background:#0E7C66"></i>coherent probability</span><span><i style="border:1.5px solid #142338;border-radius:50%;background:#E9EEF3"></i>quoted mid</span><span><i style="height:2px;background:#142338;vertical-align:3px"></i>bid to ask</span></div>`;
+}
+
+$('#repro').textContent = `pip install git+https://github.com/TheWingTheWong/dutchbook\ndutchbook scan                       # live: fetch, solve, verify, write site/\ndutchbook verify site/results.json snapshots/${D.meta.snapshot||'snapshot.json.gz'}`;
+$('#foot').innerHTML = `<p>Scanned ${n(events)} open events (${Object.entries(D.meta.events).map(([k,v])=>venueName(k)+' '+n(v)).join(', ')}) in ${D.meta.seconds}s. “Guaranteed” means guaranteed by the contracts' payoffs at the quoted prices, assuming the trades fill as quoted and the venue resolves by its own rules. It ignores the time value of locked-up money (see “per year”), settlement disputes, and the chance that a quote is gone by the time you act. Kalshi fees are rounded once per price level; if Kalshi rounds per resting order, a fill can cost up to a cent more per extra order. Not investment advice. Source and method: <a href="https://github.com/TheWingTheWong/dutchbook">github.com/TheWingTheWong/dutchbook</a>.</p>`;
+
+ledger($('#ledger'), books, 'No portfolio survived real order-book depth, fees and minimum order sizes in this scan. The certificates below are the proof.');
+condLedger($('#ledger-cond'), cond);
+renderWall(); renderCerts(); renderFC();
+fetch('history.jsonl').then(r=>r.ok?r.text():'').then(t=>{
+  const rows=t.trim().split('\n').filter(Boolean).map(l=>JSON.parse(l)); if(rows.length<2) return;
+  const W=900,H=170,L=46,R=20, xs=i=>L+(W-L-R)*i/(rows.length-1);
+  const mb=Math.max(...rows.map(r=>r.books),1), mp=Math.max(...rows.map(r=>r.profit),1);
+  let o=`<svg viewBox="0 0 ${W} ${H+40}" width="100%" role="img" aria-label="Dutch books per scan over time">`;
+  o+=`<line x1="${L}" x2="${W-R}" y1="${H}" y2="${H}" stroke="#C3CEDA"/>`;
+  const pts=rows.map((r,i)=>`${xs(i)},${H-(H-14)*r.books/mb}`).join(' ');
+  o+=`<polyline points="${pts}" fill="none" stroke="#0E7C66" stroke-width="2"/>`;
+  rows.forEach((r,i)=>{o+=`<circle cx="${xs(i)}" cy="${H-(H-14)*r.books/mb}" r="3.5" fill="#0E7C66"><title>${new Date(r.t).toLocaleString()}: ${r.books} books, ${fmt$(r.profit)}</title></circle>`;});
+  o+=`<text x="${L-8}" y="${18}" text-anchor="end" font-size="12" fill="#5B6B80">${mb}</text><text x="${L-8}" y="${H}" text-anchor="end" font-size="12" fill="#5B6B80">0</text>`;
+  o+=`<text x="${L}" y="${H+20}" font-size="12" fill="#5B6B80">${new Date(rows[0].t).toLocaleDateString()}</text><text x="${W-R}" y="${H+20}" text-anchor="end" font-size="12" fill="#5B6B80">${new Date(rows.at(-1).t).toLocaleDateString()}</text>`;
+  $('#histchart').innerHTML=o+'</svg><p style="margin:8px 0 0">Dutch books per scan. Hover a dot for its total.</p>'; $('#history').hidden=false;
+}).catch(()=>{});
+let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderWall();renderFC();},150);});
+</script>
+</body>
+</html>
