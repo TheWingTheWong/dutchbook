@@ -29,3 +29,4 @@
 {"t": "2026-12-14T14:09:55+00:00", "events": 31374, "groups": 18422, "certified": 18410, "prefee": 51, "books": 3, "profit": 486.46, "capital": 22257.54, "median_incoherence": 0.0}
 {"t": "2026-12-15T13:58:00+00:00", "events": 31735, "groups": 17650, "certified": 17642, "prefee": 45, "books": 2, "profit": 195.47, "capital": 3431.54, "median_incoherence": 0.0}
 {"t": "2026-12-16T08:36:38+00:00", "events": 33441, "groups": 20096, "certified": 20087, "prefee": 42, "books": 2, "profit": 110.81, "capital": 5968.19, "median_incoherence": 0.0}
+{"t": "2026-12-16T21:05:32+00:00", "events": 33928, "groups": 21970, "certified": 21962, "prefee": 38, "books": 4, "profit": 37.95, "capital": 3553.05, "median_incoherence": 0.0}
