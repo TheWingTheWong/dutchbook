@@ -37,3 +37,4 @@
 {"t": "2026-12-18T12:48:45+00:00", "events": 34010, "groups": 22811, "certified": 22797, "prefee": 68, "books": 4, "profit": 248.29, "capital": 14234.71, "median_incoherence": 0.0}
 {"t": "2026-12-18T22:00:27+00:00", "events": 34041, "groups": 23707, "certified": 23696, "prefee": 54, "books": 3, "profit": 681.97, "capital": 17218.03, "median_incoherence": 0.0}
 {"t": "2026-12-19T05:15:09+00:00", "events": 33623, "groups": 21309, "certified": 21298, "prefee": 51, "books": 4, "profit": 912.05, "capital": 26648.95, "median_incoherence": 0.0}
+{"t": "2026-12-19T12:11:38+00:00", "events": 33531, "groups": 22043, "certified": 22033, "prefee": 52, "books": 3, "profit": 848.64, "capital": 26486.36, "median_incoherence": 0.0}
