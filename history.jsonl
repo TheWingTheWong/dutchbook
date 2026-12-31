@@ -70,3 +70,4 @@
 {"t": "2026-12-30T06:32:34+00:00", "events": 31049, "groups": 19007, "certified": 18992, "prefee": 54, "books": 4, "profit": 2067.49, "capital": 25779.51, "median_incoherence": 0.0}
 {"t": "2026-12-30T23:03:53+00:00", "events": 31225, "groups": 20443, "certified": 20425, "prefee": 61, "books": 4, "profit": 1687.75, "capital": 30537.25, "median_incoherence": 0.0}
 {"t": "2026-12-31T06:25:04+00:00", "events": 31053, "groups": 19604, "certified": 19586, "prefee": 73, "books": 2, "profit": 1967.2, "capital": 25301.79, "median_incoherence": 0.0}
+{"t": "2026-12-31T19:52:30+00:00", "events": 31295, "groups": 21811, "certified": 21801, "prefee": 46, "books": 1, "profit": 1756.55, "capital": 24999.45, "median_incoherence": 0.0}
